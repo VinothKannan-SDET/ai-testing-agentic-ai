@@ -10,10 +10,13 @@ class Settings:
     model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     timeout_seconds: int = 30
     temperature: float = 0.0
+    max_attempts: int = 3
+    base_delay: float = 1.0
+    jitter: float = 0.5
 
     def require_api_key(self):
         if not self.openai_api_key:
-            raise SystemExit("OPENAI_API_KEY is missing. Check your .env file.")
+            raise RuntimeError("OPENAI_API_KEY is missing. Check your .env file.")
         return self.openai_api_key
 
 settings = Settings()

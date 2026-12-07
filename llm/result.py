@@ -7,6 +7,8 @@ class LLMResult:
     prompt_tokens: int
     completion_tokens: int
     latency_ms: float
+    cost_usd: float | None = None
+    attempts: int = 1
 
     @property
     def total_tokens(self):
