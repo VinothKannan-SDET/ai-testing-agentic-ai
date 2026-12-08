@@ -7,12 +7,14 @@ from llm.pricing import estimate_cost
 from llm.retry import call_with_retry
 
 class LLMClient:
-    def __init__(self):
-        self._sdk = OpenAI(
-            api_key=settings.require_api_key(),
-            timeout=settings.timeout_seconds,
-            max_retries=0,
-        )
+    def __init__(self, sdk=None):
+        if sdk is None:
+            sdk = OpenAI(
+                api_key=settings.require_api_key(),
+                timeout=settings.timeout_seconds,
+                max_retries=0,
+            )
+        self._sdk = sdk
 
     def chat(self, messages):
         response = self._sdk.chat.completions.create(
