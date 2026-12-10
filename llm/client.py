@@ -16,13 +16,6 @@ class LLMClient:
             )
         self._sdk = sdk
 
-    def chat(self, messages):
-        response = self._sdk.chat.completions.create(
-            model=settings.model,
-            messages=messages,
-        )
-        return response.choices[0].message.content
-
     def generate(self, messages, schema):
         start = time.perf_counter()
         response, attempts = call_with_retry(
