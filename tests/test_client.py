@@ -2,33 +2,14 @@ from types import SimpleNamespace
 
 import pytest
 from pydantic import BaseModel
-import httpx
 import openai
 from config import Settings, settings
 from llm.client import LLMClient
 from llm.errors import LLMError, LLMRefusalError
 from llm.result import LLMResult
+from tests.helpers import auth_error, connection_error
 
 MESSAGES = [{"role": "user", "content": "hi"}]
-
-URL = "https://api.openai.com/v1/chat/completions"
-
-
-def connection_error():
-    return openai.APIConnectionError(request=httpx.Request("POST", URL))
-
-
-def auth_error():
-    response = httpx.Response(401, request=httpx.Request("POST", URL))
-    return openai.AuthenticationError("bad key", response=response, body=None)
-
-
-@pytest.fixture(autouse=True)
-def sleeps(monkeypatch):
-    """Replace time.sleep so tests never wait, and record the delays."""
-    recorded = []
-    monkeypatch.setattr("llm.retry.time.sleep", recorded.append)
-    return recorded
 
 
 class Answer(BaseModel):

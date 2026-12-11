@@ -1,28 +1,7 @@
-import httpx
-import openai
 import pytest
-
+from tests.helpers import auth_error, connection_error, quota_error, status_error
 from llm.retry import call_with_retry, is_retryable
-
-URL = "https://api.openai.com/v1/chat/completions"
-
-
-def status_error(error_class, status, body=None):
-    response = httpx.Response(status, request=httpx.Request("POST", URL))
-    return error_class("simulated", response=response, body=body)
-
-
-def connection_error():
-    return openai.APIConnectionError(request=httpx.Request("POST", URL))
-
-
-def auth_error():
-    return status_error(openai.AuthenticationError, 401)
-
-
-def quota_error():
-    return status_error(openai.RateLimitError, 429, {"code": "insufficient_quota"})
-
+import openai
 
 class Flaky:
     """A fake call that raises the error `failures` times, then returns 'OK'."""
@@ -37,14 +16,6 @@ class Flaky:
         if self.calls <= self.failures:
             raise self.error_factory()
         return "OK"
-
-
-@pytest.fixture(autouse=True)
-def sleeps(monkeypatch):
-    """Replace time.sleep so tests never wait, and record the delays."""
-    recorded = []
-    monkeypatch.setattr("llm.retry.time.sleep", recorded.append)
-    return recorded
 
 
 def test_first_attempt_success():
